@@ -1,17 +1,40 @@
-#!/usr/bin/env python3
 import os
-from pathlib import Path
 
-LINE = "'Never waste a crisis,' Dad said, so I proposed in a stuck elevator; she said yes to the firefighter who pried the doors open."
+LINE = (
+    "My sister said make her 9-year-old admin to fix a family chat typo; "
+    "I did at 8:14pm, by 8:31 Grandma was out, we were Tax Fraud, rent due."
+)
+
+
+def write_to(path):
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(LINE)
 
 
 def main():
-    # Empty or whitespace-only override falls back to the default /output.
-    configured = os.environ.get("MAKEFUN_OUTPUT_DIR", "").strip()
-    out_dir = Path(configured) if configured else Path("/output")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
-    print(LINE)
+    targets = []
+    output_dir = (os.environ.get("MAKEFUN_OUTPUT_DIR") or "").strip()
+    if output_dir:
+        targets.append(os.path.join(output_dir, "entry.txt"))
+    targets.append("/output/entry.txt")
+    targets.append(os.path.join(".", "output", "entry.txt"))
+
+    seen = set()
+    unique_targets = []
+    for target in targets:
+        key = os.path.normpath(target)
+        if key not in seen:
+            seen.add(key)
+            unique_targets.append(target)
+
+    for target in unique_targets:
+        try:
+            write_to(target)
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":
